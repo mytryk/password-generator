@@ -9,6 +9,7 @@ import { BROWSER_THEME_DARK, BROWSER_THEME_LIGHT } from '@/lib/browser-theme';
 import HomeStructuredData from '@/components/seo/HomeStructuredData';
 import AdSenseLoader from '@/components/Advertising/AdSenseLoader';
 import CookieConsentMount from '@/components/CookieConsent/CookieConsentMount';
+import AffiliateOutboundTracker from '@/components/affiliate/AffiliateOutboundTracker';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
 /*
@@ -171,6 +172,7 @@ export function LocaleDocument({
             </CustomThemeProvider>
           </AppRouterCacheProvider>
         </div>
+        <AffiliateOutboundTracker />
         <SpeedInsights />
         <CookieConsentMount language={locale} />
       </body>
