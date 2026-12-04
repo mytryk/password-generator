@@ -210,8 +210,8 @@ export default function PasswordGenerator({ language }: PasswordGeneratorProps) 
       runReward();
       ga('password_copied', { index, ui_language: language, surface: 'home' });
 
-      // Highest-intent moment: offer to store the password. This runs on every
-      // copy, which is the explicit action that makes the prompt relevant.
+      // Highest-intent moment: offer to store the password. The prompt limits
+      // how often it appears.
       if (shouldShowSavePrompt()) {
         window.setTimeout(() => setSaveModalOpen(true), 400);
       }

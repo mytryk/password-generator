@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import '@/components/i18n'; // registers the shared i18next instance
 import BookmarkBorderOutlinedIcon from '@mui/icons-material/BookmarkBorderOutlined';
 import BookmarkInstructions from './BookmarkInstructions';
+import { useConsentSettled } from '@/lib/consent-settled';
 import {
   BOOKMARK_EVENTS,
   BOOKMARK_STORAGE_KEY,
@@ -24,33 +25,6 @@ interface BookmarkPromptProps {
   language: string;
   /** The prompt only becomes eligible once the generator produced a password. */
   active: boolean;
-}
-
-/**
- * True once the visitor saved a cookie choice and the consent banner / preferences
- * dialog is closed (vanilla-cookieconsent flags both with classes on <html>).
- */
-function isConsentSettled(): boolean {
-  const html = document.documentElement.classList;
-  return /(?:^|;\s*)cc_cookie=/.test(document.cookie) && !html.contains('show--consent') && !html.contains('show--preferences');
-}
-
-function useConsentSettled(): boolean {
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    const sync = () => setSettled(isConsentSettled());
-    sync();
-    // the CMP toggles its classes when the banner or dialog opens/closes...
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    // ...and fires this once the choice is stored
-    window.addEventListener('cc:onConsent', sync);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('cc:onConsent', sync);
-    };
-  }, []);
-  return settled;
 }
 
 /**

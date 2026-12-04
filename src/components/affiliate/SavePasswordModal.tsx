@@ -9,6 +9,7 @@ import Button from '@/components/ui/Button';
 import { localeFontClass } from '@/lib/locale-font';
 import { resolveAffiliateUrl } from '@/content/affiliate/links';
 import { announceModalOpen, subscribeModalOpen } from '@/lib/modal-coordination';
+import { useConsentSettled } from '@/lib/consent-settled';
 import { useGeoCountry } from './useGeoCountry';
 
 /* Copy (kept local to avoid touching the shared lang.json). */
@@ -18,78 +19,78 @@ type Copy = { title: string; body: string; cta: string; dismiss: string; ad: str
 const COPY: Record<string, Copy> = {
   en: {
     title: 'Password copied. Where will you keep it?',
-    body: 'A password manager stores it encrypted and fills it in next time. A text file or your browser does not.',
-    cta: 'Save in NordPass',
+    body: 'A password manager stores it encrypted and fills it in next time.',
+    cta: 'Try NordPass',
     dismiss: 'I already have a manager',
     ad: 'Ad · affiliate link',
   },
   ua: {
     title: 'Пароль скопійовано. Де ви його збережете?',
-    body: 'Менеджер паролів збереже його зашифрованим і підставить наступного разу. Текстовий файл чи браузер: ні.',
-    cta: 'Зберегти в NordPass',
+    body: 'Менеджер паролів збереже його зашифрованим і підставить наступного разу.',
+    cta: 'Спробувати NordPass',
     dismiss: 'У мене вже є менеджер',
     ad: 'Реклама · партнерське посилання',
   },
   es: {
     title: 'Contraseña copiada. ¿Dónde la vas a guardar?',
-    body: 'Un gestor de contraseñas la guarda cifrada y la rellena la próxima vez. Un archivo de texto o el navegador, no.',
-    cta: 'Guardar en NordPass',
+    body: 'Un gestor de contraseñas la guarda cifrada y la rellena la próxima vez.',
+    cta: 'Probar NordPass',
     dismiss: 'Ya tengo un gestor',
     ad: 'Anuncio · enlace de afiliado',
   },
   fr: {
     title: 'Mot de passe copié. Où allez-vous le garder ?',
-    body: 'Un gestionnaire le stocke chiffré et le remplit la prochaine fois. Un fichier texte ou le navigateur, non.',
-    cta: 'Enregistrer dans NordPass',
+    body: 'Un gestionnaire le stocke chiffré et le remplit la prochaine fois.',
+    cta: 'Essayer NordPass',
     dismiss: "J'ai déjà un gestionnaire",
     ad: 'Publicité · lien affilié',
   },
   de: {
     title: 'Passwort kopiert. Wo bewahren Sie es auf?',
-    body: 'Ein Passwort-Manager speichert es verschlüsselt und füllt es beim nächsten Mal aus. Eine Textdatei oder der Browser nicht.',
-    cta: 'In NordPass speichern',
+    body: 'Ein Passwort-Manager speichert es verschlüsselt und füllt es beim nächsten Mal aus.',
+    cta: 'NordPass testen',
     dismiss: 'Ich habe schon einen Manager',
     ad: 'Anzeige · Affiliate-Link',
   },
   it: {
     title: 'Password copiata. Dove la conservi?',
-    body: 'Un gestore di password la salva cifrata e la compila la prossima volta. Un file di testo o il browser no.',
-    cta: 'Salva in NordPass',
+    body: 'Un gestore di password la salva cifrata e la compila la prossima volta.',
+    cta: 'Prova NordPass',
     dismiss: 'Ho già un gestore',
     ad: 'Annuncio · link affiliato',
   },
   pt: {
     title: 'Senha copiada. Onde vai guardá-la?',
-    body: 'Um gerenciador guarda a senha criptografada e preenche na próxima vez. Um arquivo de texto ou o navegador, não.',
-    cta: 'Salvar no NordPass',
+    body: 'Um gerenciador guarda a senha criptografada e preenche na próxima vez.',
+    cta: 'Experimentar o NordPass',
     dismiss: 'Já tenho um gerenciador',
     ad: 'Anúncio · link de afiliado',
   },
   ru: {
     title: 'Пароль скопирован. Где вы его сохраните?',
-    body: 'Менеджер паролей сохранит его зашифрованным и подставит в следующий раз. Текстовый файл или браузер: нет.',
-    cta: 'Сохранить в NordPass',
+    body: 'Менеджер паролей сохранит его зашифрованным и подставит в следующий раз.',
+    cta: 'Попробовать NordPass',
     dismiss: 'У меня уже есть менеджер',
     ad: 'Реклама · партнёрская ссылка',
   },
   zh: {
     title: '密码已复制。你要保存在哪里？',
-    body: '密码管理器会加密保存并自动填充。文本文件或浏览器不会。',
-    cta: '保存到 NordPass',
+    body: '密码管理器会加密保存并自动填充。',
+    cta: '试用 NordPass',
     dismiss: '我已经有管理器了',
     ad: '广告 · 联盟链接',
   },
   ja: {
     title: 'パスワードをコピーしました。どこに保存しますか？',
-    body: 'パスワードマネージャーなら暗号化して保存し、次回自動入力できます。テキストファイルやブラウザではできません。',
-    cta: 'NordPassに保存',
+    body: 'パスワードマネージャーなら暗号化して保存し、次回自動入力できます。',
+    cta: 'NordPassを試す',
     dismiss: 'すでにマネージャーを使っています',
     ad: '広告 · アフィリエイトリンク',
   },
   pl: {
     title: 'Hasło skopiowane. Gdzie je zapiszesz?',
-    body: 'Menedżer haseł zapisze je zaszyfrowane i uzupełni następnym razem. Plik tekstowy czy przeglądarka: nie.',
-    cta: 'Zapisz w NordPass',
+    body: 'Menedżer haseł zapisze je zaszyfrowane i uzupełni następnym razem.',
+    cta: 'Wypróbuj NordPass',
     dismiss: 'Mam już menedżera',
     ad: 'Reklama · link afiliacyjny',
   },
@@ -99,12 +100,30 @@ function copyFor(locale: string): Copy {
   return COPY[locale] ?? COPY.en;
 }
 
-/**
- * The prompt is shown on every copy action. It only appears after an explicit
- * user gesture, so it stays intentional rather than interrupting the page.
- */
+const SHOWN_KEY = 'generatepassword_save_prompt_v1';
+const MAX_SHOWS = 2;
+
+function readShows(): number {
+  return Number(localStorage.getItem(SHOWN_KEY)) || 0;
+}
+
+/** The prompt follows a copy action, at most once per session and twice per browser. */
 export function shouldShowSavePrompt(): boolean {
-  return typeof window !== 'undefined';
+  try {
+    return !sessionStorage.getItem(SHOWN_KEY) && readShows() < MAX_SHOWS;
+  } catch {
+    return false; // without storage the limit cannot be kept
+  }
+}
+
+function markSavePromptShown() {
+  try {
+    if (sessionStorage.getItem(SHOWN_KEY)) return;
+    sessionStorage.setItem(SHOWN_KEY, '1');
+    localStorage.setItem(SHOWN_KEY, String(readShows() + 1));
+  } catch {
+    /* storage is blocked: shouldShowSavePrompt() already returns false */
+  }
 }
 
 function track(event: string, locale: string) {
@@ -136,13 +155,24 @@ export default function SavePasswordModal({ locale, open, onClose }: SavePasswor
   const geo = useGeoCountry();
   const target = resolveAffiliateUrl('nordpass', { locale, placement: 'save-modal', geo });
 
-  useEffect(() => {
-    if (!open) return;
-    track('save_modal_view', locale);
+  // The cookie banner sits above this dialog and hides its buttons on phones,
+  // so wait until the visitor has answered it.
+  const consentSettled = useConsentSettled();
+  const visible = open && consentSettled;
 
-    // Only one dialog at a time: announce this one and step aside if the
-    // bookmark instructions open on top of it.
+  // Separate from the listeners below: a new `onClose` must not count as a new view.
+  useEffect(() => {
+    if (!visible) return;
+    markSavePromptShown();
+    track('save_modal_view', locale);
     announceModalOpen('save-password');
+  }, [visible, locale]);
+
+  useEffect(() => {
+    if (!visible) return;
+
+    // Only one dialog at a time: step aside if the bookmark instructions open
+    // on top of this one.
     const unsubscribe = subscribeModalOpen((id) => {
       if (id === 'save-password') return;
       track('save_modal_dismiss', locale);
@@ -160,9 +190,9 @@ export default function SavePasswordModal({ locale, open, onClose }: SavePasswor
       unsubscribe();
       document.removeEventListener('keydown', onKey);
     };
-  }, [open, locale, onClose]);
+  }, [visible, locale, onClose]);
 
-  if (!open) return null;
+  if (!visible) return null;
 
   const dismiss = () => {
     track('save_modal_dismiss', locale);
